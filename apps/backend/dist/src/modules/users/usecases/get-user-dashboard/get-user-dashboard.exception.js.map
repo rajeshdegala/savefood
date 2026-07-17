@@ -1,0 +1,1 @@
+{"version":3,"file":"get-user-dashboard.exception.js","sourceRoot":"","sources":["../../../../../../src/modules/users/usecases/get-user-dashboard/get-user-dashboard.exception.ts"],"names":[],"mappings":";;;AAAA,2CAAmD;AAEnD,MAAa,0BAA2B,SAAQ,0BAAiB;IAC/D;QACE,KAAK,CAAC,qBAAqB,CAAC,CAAC;IAC/B,CAAC;CACF;AAJD,gEAIC"}

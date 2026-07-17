@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Auth ────────────────────────────────────────────────────────────────────
+// Pure authentication table — no profile data lives here
+model User {
+  id           String          @id @default(cuid())
+  phone        String          @unique
+  passwordHash String
+  role         Role            @default(USER)
+  createdAt    DateTime        @default(now())
+
+  customer     CustomerProfile?
+  restaurant   Restaurant?
+  orders       Order[]
+}
+
+// ─── Customer Registration ───────────────────────────────────────────────────
+model CustomerProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+}
+
+// ─── Partner (Restaurant) Registration ───────────────────────────────────────
+model Restaurant {
+  id        String   @id @default(cuid())
+  name      String
+  ownerId   String   @unique
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  deals     Deal[]
+  createdAt DateTime @default(now())
+}
+
+// ─── Deals ───────────────────────────────────────────────────────────────────
+model Deal {
+  id               String       @id @default(cuid())
+  title            String
+  description      String?
+  contactPhone     String?
+  address          String?
+  imageUrl         String?
+  category         DealCategory @default(MEALS)
+  quantity         Int
+  price            Int
+  originalPrice    Int?
+  expiresAt        DateTime
+  status           DealStatus   @default(ACTIVE)
+  restaurantId     String
+  restaurant       Restaurant @relation(fields: [restaurantId], references: [id])
+  orders           Order[]
+  createdAt        DateTime   @default(now())
+
+  @@index([restaurantId])
+  @@index([expiresAt])
+}
+
+// ─── Orders ──────────────────────────────────────────────────────────────────
+model Order {
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id])
+  dealId     String
+  deal       Deal        @relation(fields: [dealId], references: [id])
+  quantity   Int
+  amount     Int
+  status     OrderStatus @default(PENDING_PAYMENT)
+  pickupCode String?     @unique
+  pickupAt   DateTime?
+  createdAt  DateTime    @default(now())
+  payment    Payment?
+}
+
+// ─── Payments ────────────────────────────────────────────────────────────────
+model Payment {
+  id          String          @id @default(cuid())
+  orderId     String          @unique
+  order       Order           @relation(fields: [orderId], references: [id])
+  provider    PaymentProvider
+  providerRef String?         @unique
+  status      PaymentStatus   @default(CREATED)
+  createdAt   DateTime        @default(now())
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+enum Role {
+  USER
+  RESTAURANT
+  ADMIN
+}
+
+enum DealStatus {
+  ACTIVE
+  EXPIRED
+  PAUSED
+}
+
+enum DealCategory {
+  BIRYANI
+  BAKERY
+  MEALS
+  SNACKS
+  DESSERTS
+  BEVERAGES
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  PICKED_UP
+}
+
+enum PaymentProvider {
+  RAZORPAY
+}
+
+enum PaymentStatus {
+  CREATED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
